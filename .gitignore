@@ -1,0 +1,44 @@
+# AVR build output
+default/*.o
+default/*.elf
+default/*.hex
+default/*.eep
+default/*.lss
+default/*.map
+default/*.uze
+default/dep/
+
+# Local loose-SAP testing; canonical bundled files live in db-tool/saps/
+default/*.[sS][aA][pP]
+
+# Host converter output
+db-tool/host-converter/*.o
+db-tool/host-converter/uzepokey_capture
+
+# Python/cache/editor noise
+__pycache__/
+*.py[cod]
+*~
+.DS_Store
+
+default/.build-config-*
+
+default/.gameinfo.pack.properties
+
+# Generated current cache and obsolete database experiment outputs.
+/cache-tool/UzePOKEY.cache
+/cache-tool/UzePOKEY.cache.manifest
+/cache-tool/host-converter/*.o
+/cache-tool/host-converter/uzepokey_capture
+/db-tool/prebuilt_saps.inc
+/db-tool/ASMA_writable.bin
+/db-tool/ASMA_writable.bin.manifest.json
+/db-tool/asma.zip
+default/*.cfg
+default/*.bin
+default/*.zip
+default/*.VGM
+default/*.vgm
+default/cuzebox*
+
+default/.db-layout-*
