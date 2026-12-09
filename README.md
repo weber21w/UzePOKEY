@@ -230,3 +230,19 @@ successfully cached are advertised as virtual browser entries.
 ## Shared metadata and title display
 
 The identical headers in [`player_common/`](player_common/README.md) are shared with UzePSG, UzeVBP, UzeGBP, UzeWSP and UzePOKEY. VGM files use the same bounds-checked GD3 reader; metadata-free files fall back to their selected filename. Titles use an 18-column field, a 120-frame initial hold, one step per eight frames, and a three-space wrap gap. The common code allocates no persistent text buffer; each player retains its own storage and audio path.
+
+## Shared networking
+
+Open the SD browser and press **R** to browse the player’s UNFS music mount.
+Use UNTool to configure the saved Wi-Fi/account/TLS connection. Search includes
+filenames, embedded GD3 metadata and curated server descriptions; for example,
+`author:alice` or `game:demo`. Transfers pause audio and validate packet and file
+checksums. Cancelling a partial download reloads the bundled fallback.
+
+`make -C default PLAYER_NETWORK=0` omits networking and its UART buffers.
+The default uses 115200 baud temporarily; `PLAYER_NETWORK_BAUD=9600` keeps the
+saved baud. Build flags, the PCM backend, GD3 decoding, title scrolling and the
+network browser are maintained together in [player_common](player_common/README.md).
+Every repository includes its own copy and builds with the unmodified upstream
+kernel. Deploy only the padded `.uze`; packrom appends its bundled data using
+`dependency=`. No separate runtime data file is required.

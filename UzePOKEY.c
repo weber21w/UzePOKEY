@@ -1,4 +1,6 @@
 #include "UzePOKEY.h"
+#include "player_config.h"
+#include "player_common/player_network_adapter.h"
 #include "player_common/vgm_metadata.h"
 #include "player_common/title_scroll.h"
 
@@ -291,6 +293,7 @@ static FRESULT load_sap_vgm(void){
            inspection/conversion as a recovery path for a damaged cache. */
     }
 
+    SpiRamReadInto(0,0,(u8*)path,64);path[63]=0;
     u8 r=SapInspect(path,&g_sap_info,g_sap_key);
     if(r!=SAP_OK){UMPrint(3,cony++,PSTR("SAP HEADER ERROR"));PrintByte(22,cony-1,r,0);return FR_NOT_READY;}
     subtune=g_sap_info.defsong;
@@ -307,6 +310,7 @@ static FRESULT load_sap_vgm(void){
     /* SapLoadExecutable opens the file before MemoryClear/CPUPokeBlock starts
        using accum_span as the CPU cache, so it is safe for path to live in
        that same phase-shared scratch area. */
+    SpiRamReadInto(0,0,(u8*)path,64);path[63]=0;
     r=SapLoadExecutable(path,&g_sap_info);
     if(r!=SAP_OK){PrintByte(22,cony-1,r,0);return FR_NOT_READY;}
     if(detected_ram<=SAP_TEMP_BASE+1024UL){UMPrint(3,cony++,PSTR("NEED 128K SPI RAM"));return FR_NOT_READY;}
@@ -808,6 +812,12 @@ void FileSelectWindow(){
 	while(1){
 		WaitVsync(1);
 		UpdateCursor(SCREEN_TILES_V*TILE_HEIGHT);
+#if PLAYER_NETWORK
+        if((pad & BTN_SR) && !(oldpad & BTN_SR)){
+            PlayerBrowseNetwork();
+            goto FILE_SELECT_END;
+        }
+#endif
 		u8 line = (u8)(sprites[0].y/8);
 		u8 click=0;
 		if(lastclick<20)
@@ -818,6 +828,9 @@ void FileSelectWindow(){
 		if(layer == 1){
 			u8 *as8=(u8*)accum_span;
 			DrawWindow(4,2,22,SCREEN_TILES_V-3,PSTR("Select File"),PSTR("Cancel"),NULL);
+#if PLAYER_NETWORK
+            PlayerTextFlash(19,2,PSTR("R:NET"));
+#endif
 			u8 fline=0;
 			if(line<4)
 				fline = (foff)?foff+1:0;
@@ -1107,3 +1120,9 @@ MAIN_FAIL:
 	SoftReset();
 	return 0;
 }
+
+#if PLAYER_NETWORK
+static void PlayerPrepareNetwork(void){}
+static u8 PlayerStartNetworkFile(u32 size){setup_loaded_vgm(size); if(start_vgm(1)) return 0; SpiRamCopyStringNoBuffer(detected_ram-128UL,0,32); UpdateCurrentTitleFromLoadedVGM(); play_state=PS_LOADED|PS_PLAYING; return 1;}
+static void PlayerRestoreBundledFile(void){CopyPrebuiltName(0,(char*)accum_span); SpiRamWriteFrom(0,0,accum_span,32); SpiRamCopyStringNoBuffer(detected_ram-128UL,0,32); if(load_selected()==FR_OK) PlayerStartNetworkFile(vgmC.size);}
+#endif

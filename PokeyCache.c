@@ -15,12 +15,21 @@ static u32 rd32(const u8 *p){ return (u32)p[0] | ((u32)p[1]<<8) | ((u32)p[2]<<16
 static void wr16(u8 *p,u16 v){ p[0]=(u8)v; p[1]=(u8)(v>>8); }
 static void wr32(u8 *p,u32 v){ p[0]=(u8)v; p[1]=(u8)(v>>8); p[2]=(u8)(v>>16); p[3]=(u8)(v>>24); }
 
-static u8 pff_read_exact(u32 off, void *dst, u16 len){
-    UINT br;
-    if(pf_lseek(off)!=FR_OK) return 1;
-    if(pf_read(dst,len,&br)!=FR_OK || br!=len) return 2;
-    while(rcv_spi()!=0xff){}
-    SD_DESELECT_LOCAL();
+static u8 pff_read_exact(u32 off, void *dst_, u16 len){
+    u8 *dst=dst_;
+    while(len){
+        UINT br;
+        u16 in=(u16)(off&511UL);
+        u16 count=512u-in;
+        if(count>len)count=len;
+        if(dst==g_uzepokey_workbuf && count<len)return 2;
+        if(pf_lseek(off&~511UL)!=FR_OK)return 1;
+        if(pf_read(g_uzepokey_workbuf,512,&br)!=FR_OK || br<in+count)return 2;
+        while(rcv_spi()!=0xff){}
+        SD_DESELECT_LOCAL();
+        memmove(dst,g_uzepokey_workbuf+in,count);
+        off+=count;dst+=count;len-=count;
+    }
     return 0;
 }
 

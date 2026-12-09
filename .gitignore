@@ -42,3 +42,7 @@ default/*.vgm
 default/cuzebox*
 
 default/.db-layout-*
+
+/default/.player-build-config*
+
+/default/*.pack.properties*
